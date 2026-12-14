@@ -1,0 +1,15 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+/.venv/
+/venv/
+
+# Generated Windows executable and PyInstaller files
+/build/
+/dist/
+/Argus.spec
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
