@@ -1,30 +1,73 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="argus/assets/argus-logo-white.png">
+    <img src="argus/assets/argus-logo-navy.png" alt="Argus logo" width="48" height="48">
+  </picture>
+</p>
+
 # Argus - Laptop & PC Spec Checker
 
-Reads real hardware data, cross-checks it for edited or fake values, guides a used-unit inspection,
-and writes a sales listing (English / Taglish, PHP).
+Argus helps you check a used laptop or desktop before you buy or sell it. It shows the computer's specs, points out readings that disagree, and gives you a checklist for things you can test yourself, like the screen, keyboard, and ports.
 
-The Guided start screen explains the scan, and navigation adapts to the window width.
+## Get started on Windows
 
-## Run (needs Python 3.9+, no extra packages)
-    python -m argus                 (Windows: run the terminal as Administrator for full SMART data)
+1. **Install Python** if you don't already have it. Argus needs Python 3.9 or newer. Get it from the [official Python downloads for Windows](https://www.python.org/downloads/windows/).
+2. **Download Argus.** On the GitHub project page, click **Code**, then **Download ZIP**.
+3. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder that contains `start_argus.bat`.
+4. **Open Argus.** Double-click `start_argus.bat` on your own computer. On a computer you're inspecting for someone else, use `start_argus_clean.bat` with their permission. Windows may ask for Administrator access so Argus can read more hardware details, such as drive health.
 
-## Run the tests
-    python -m unittest discover -s tests -t .
+![Argus Start here screen with the Check this computer button](docs/images/argus-start.png)
 
-## Build the Windows .exe (one time, on a Windows PC with Python)
-    build_windows.bat              -> dist\Argus.exe  (copy this to your USB drive)
+## Check a computer
 
-## Status
-- Windows: written and unit-tested with sample data. First real-hardware test still needed.
-- Linux: tested on a real (virtual) machine. macOS: experimental, untested.
-- The GUI has been checked on a real Windows display; automated GUI tests use fake Tkinter.
+1. In **Start here**, click **Check this computer**. The scan runs on the computer you're using and can take a minute or two.
+2. Read the results. A **red flag** is something to investigate before buying. A **warning** means a reading needs a closer look. If a reading is missing, confirm it another way. Even a scan with no warnings can miss problems you need to check in person.
+3. Click **Continue to inspection** to check the screen, ports, and physical condition. Use the **Keyboard** tab to test individual keys.
+4. To keep a copy of the specs, return to **Start here**, click **Save report**, and choose where to save the text file.
 
-## License
+![Example Argus scan results with hardware specs and the serial number covered](docs/images/argus-scan-results.png)
 
-Argus is released under the MIT License. See [LICENSE](LICENSE).
+## Selling a computer?
 
-## Project structure
+After scanning, open **Listing**, choose **English** or **Taglish**, and enter your price in Philippine pesos. Add any notes you want buyers to see. Review the preview, then click **Copy listing** to paste it into your sales post.
+
+## Clean mode and sharing reports
+
+Clean mode skips loading and saving your usual Argus preferences on that computer. You can still save a report manually. Fresh settings leave the serial number out of saved reports. If you have used Argus before, check **Settings → Privacy → Serial number in saved reports → Leave out** before sharing.
+
+Open the saved report and look for `Serial: left out (see Settings)`. The serial can still appear in the app and scan log, so check screenshots before sharing them.
+
+## If you get stuck
+
+- **Argus says Python was not found.** Install Python from the link above, then open the launcher again.
+- **The launcher won't open from the ZIP.** Use **Extract All** and open the launcher from the extracted folder.
+- **Battery health is missing.** On Windows, click **Run battery report** if the button appears. Some computers can't provide this reading.
+
+## For developers
+
+From the project folder, run `python -m argus` to start the app. On Linux or macOS, use `python3 -m argus` if that's how Python is installed. Argus uses Tkinter for its window and needs no extra Python packages to run.
+
+Run the tests:
+
+```sh
+python -m unittest discover -s tests -t .
+```
+
+On Windows, run `build_windows.bat` to build `dist\Argus.exe` with PyInstaller.
+
+### Platform status
+
+- **Windows:** The app window and report export have been checked on Windows. Readings can vary by hardware and permissions.
+- **Linux:** Tested in a virtual machine.
+- **macOS:** Experimental and untested on a real Mac.
+
+### Project structure
+
 - `argus/`: application code, platform scanners, and bundled assets.
 - `tests/`: automated tests using the standard-library unittest runner.
 - `tools/`: developer tools and the source logo.
 - Root batch files: Windows launchers and executable build.
+
+## License
+
+Argus is released under the MIT License. See [LICENSE](LICENSE).
