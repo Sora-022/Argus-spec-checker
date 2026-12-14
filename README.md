@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="argus/assets/argus-logo-white.png">
-    <img src="argus/assets/argus-logo-navy.png" alt="Argus logo" width="48" height="48">
+    <img src="argus/assets/argus-logo-navy.png" alt="Argus logo" width="64" height="64">
   </picture>
 </p>
 
@@ -15,6 +15,8 @@ Argus helps you check a used laptop or desktop before you buy or sell it. It sho
 2. **Download Argus.** On the GitHub project page, click **Code**, then **Download ZIP**.
 3. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and choose **Extract All**. Open the extracted folder that contains `start_argus.bat`.
 4. **Open Argus.** Double-click `start_argus.bat` on your own computer. On a computer you're inspecting for someone else, use `start_argus_clean.bat` with their permission. Windows may ask for Administrator access so Argus can read more hardware details, such as drive health.
+
+Taking Argus with you? [Build a portable Windows EXE](#build-a-portable-windows-exe) and copy it to a USB drive.
 
 ![Argus Start here screen with the Check this computer button](docs/images/argus-start.png)
 
@@ -43,6 +45,23 @@ Open the saved report and look for `Serial: left out (see Settings)`. The serial
 - **The launcher won't open from the ZIP.** Use **Extract All** and open the launcher from the extracted folder.
 - **Battery health is missing.** On Windows, click **Run battery report** if the button appears. Some computers can't provide this reading.
 
+## Build a portable Windows EXE
+
+Build Argus once on your Windows PC, then carry just `Argus.exe` on a USB drive. The EXE includes Python and the files Argus needs, so a compatible Windows computer can run it without installing Python. [How PyInstaller bundles apps](https://pyinstaller.org/en/stable/operating-mode.html).
+
+1. On your Windows PC, install Python and extract the Argus ZIP as described in [Get started on Windows](#get-started-on-windows).
+2. Double-click `build_windows.bat` in the extracted folder. The script installs PyInstaller, so have an internet connection for the build.
+3. When the build finishes without errors, open the new `dist` folder and copy `Argus.exe` to your USB drive.
+4. Double-click `Argus.exe` from the USB drive to try it before you leave. The EXE asks for Administrator access, and the scan itself works offline.
+
+To use [Clean mode](#clean-mode-and-sharing-reports) on another person's computer, open PowerShell in the USB folder containing `Argus.exe` and run:
+
+```powershell
+Start-Process -FilePath '.\Argus.exe' -ArgumentList '--clean' -Verb RunAs
+```
+
+Clean mode skips that computer's Argus preferences. If you save a report during the inspection, choose your USB drive in the save dialog.
+
 ## For developers
 
 From the project folder, run `python -m argus` to start the app. On Linux or macOS, use `python3 -m argus` if that's how Python is installed. Argus uses Tkinter for its window and needs no extra Python packages to run.
@@ -52,8 +71,6 @@ Run the tests:
 ```sh
 python -m unittest discover -s tests -t .
 ```
-
-On Windows, run `build_windows.bat` to build `dist\Argus.exe` with PyInstaller.
 
 ### Platform status
 
