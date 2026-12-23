@@ -46,6 +46,34 @@ class GuiLogicTest(unittest.TestCase):
         self.assertTrue(buttons, f"no '{text}' button on the {self.app.current_tab} tab")
         buttons[0].options["command"]()
 
+    # this test checks screen colors and preserves the manual rating
+    def test_screen_test_colors_and_exit(self):
+        self.app._select_tab("Checklist")
+        self.app._set_check("pixels", FAIR)
+        with patch.object(self.tk, "Toplevel", create=True) as window:
+            self.click("Test screen")
+            screen = window.return_value
+            self.assertEqual(window.call_args.kwargs["bg"], "#ffffff")
+            screen.attributes.assert_called_with("-fullscreen", True)
+            controls = dict(call.args for call in screen.bind.call_args_list)
+            for color in ("#000000", "#ff0000", "#00ff00", "#0000ff"):
+                controls["<Button-1>"](None)
+                screen.configure.assert_called_with(bg=color)
+            screen.destroy.assert_not_called()
+            controls["<space>"](None)
+            screen.destroy.assert_called_once()
+            self.assertEqual(self.app.check_vars["pixels"].get(), FAIR)
+
+    # this test checks that Escape closes the screen test immediately
+    def test_screen_test_escape(self):
+        self.app._select_tab("Checklist")
+        with patch.object(self.tk, "Toplevel", create=True) as window:
+            self.click("Test screen")
+            screen = window.return_value
+            controls = dict(call.args for call in screen.bind.call_args_list)
+            controls["<Escape>"](None)
+            screen.destroy.assert_called_once()
+
     # this test is the reported bug: after rating one item the checklist must stay drawn so the next item can be rated without switching tabs
     def test_rating_an_item_keeps_the_checklist_usable(self):
         self.app._select_tab("Checklist")

@@ -633,10 +633,39 @@ class ArgusApp:
             if item.group != current_group:
                 current_group = item.group
                 self._label(rows, item.group.upper(), foreground="muted", size=9, bold=True).pack(anchor="w", padx=PADDING, pady=(PADDING, 2))
+            if item.key == "pixels":
+                self._button(rows, "Test screen", self._open_screen_test,
+                             background="accent", foreground="accent_text",
+                             bold=True).pack(anchor="w", padx=PADDING, pady=4)
+                self._label(rows, "Click or press Space for the next color. Esc to exit.",
+                            foreground="muted", size=9, wraplength=CHECK_TEXT_WRAP,
+                            justify="left").pack(anchor="w", padx=PADDING, pady=(0, 6))
             self._render_check_row(rows, item)
         self.checklist_canvas = canvas
         canvas.after(50, lambda: self._restore_checklist_scroll(canvas))  # wait until the layout has its size
         self._render_checklist_side(body, summarize(self._checklist_results()))
+
+    # this method opens solid colors for a manual screen inspection
+    def _open_screen_test(self) -> None:
+        colors = iter(("#ffffff", "#000000", "#ff0000", "#00ff00", "#0000ff"))
+        screen = tk.Toplevel(self.root, bg=next(colors), cursor="none")
+        screen.title("Argus - Screen test")
+        screen.transient(self.root)
+        screen.attributes("-fullscreen", True)
+
+        # this function shows the next color or finishes the inspection
+        def next_color(_event: tk.Event) -> None:
+            color = next(colors, None)
+            if color is None:
+                screen.destroy()
+                return
+            screen.configure(bg=color)
+
+        screen.bind("<Button-1>", next_color)
+        screen.bind("<space>", next_color)
+        screen.bind("<Escape>", lambda _event: screen.destroy())
+        screen.bind("<MouseWheel>", lambda _event: "break")
+        screen.focus_set()
 
     # this method puts the checklist back at its saved scroll position, unless a newer redraw has already replaced this canvas
     def _restore_checklist_scroll(self, canvas: tk.Canvas) -> None:
