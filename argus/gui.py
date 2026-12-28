@@ -686,8 +686,11 @@ class ArgusApp:
             if value == FAIR and not item.fair_issue:
                 continue
             is_chosen = value == chosen
-            self._button(buttons, chosen_text if is_chosen else plain_text, lambda v=value, k=item.key: self._set_check(k, v),
-                         background=value if is_chosen else "panel", foreground="on_status" if is_chosen else "text", bold=is_chosen).pack(side="left")
+            button = self._button(buttons, chosen_text if is_chosen else plain_text, lambda v=value, k=item.key: self._set_check(k, v),
+                                  background=value if is_chosen else "panel", foreground="on_status" if is_chosen else "text", bold=is_chosen)
+            if is_chosen and value == PASS:
+                button.configure(font=("Segoe UI Symbol", 10, "normal"))
+            button.pack(side="left")
         row.bind("<Configure>", lambda event: text.configure(wraplength=max(PADDING, min(CHECK_TEXT_WRAP, event.width - buttons.winfo_reqwidth() - PADDING))))
 
     # this method draws the right-hand panel: the Pass/Fair/Fail/Left counts and what will appear in the listing
